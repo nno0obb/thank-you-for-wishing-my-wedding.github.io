@@ -277,7 +277,7 @@ canvas, img { image-rendering: pixelated; }
 }
 .roll dt { color: var(--pink-dark); font-size: 13px; letter-spacing: 3px; margin: 44px 0 14px; }
 .roll dd { font-size: 17px; line-height: 1.6; margin-bottom: 14px; }
-.closing { margin-top: 70px; font-size: 16px; line-height: 1.9; }
+.closing { margin-top: 70px; font-size: 20px; font-weight: 700; line-height: 1.9; }
 .credits-couple { margin-top: 50px; }
 .roll .the-end { color: var(--gold); margin-top: 20px; text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 var(--ink); }
 
