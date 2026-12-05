@@ -229,14 +229,14 @@ const roll = document.querySelector('.roll');
 const creditsMenu = document.querySelector('.credits-menu');
 const speedBtn = document.querySelector('.speed');
 const SPEEDS = [1, 2, 4];
-const HOLD_BOOST = 4; // 화면을 꾹 누르고 있는 동안 곱해지는 배속
+const HOLD_SPEED = 4; // 화면을 꾹 누르고 있는 동안의 배속
 let speedIdx = 0;
 let holding = false;
 let rollAnim = null;
 
 function applySpeed() {
   speedBtn.textContent = `SPEED x${SPEEDS[speedIdx]}`;
-  if (rollAnim) rollAnim.playbackRate = SPEEDS[speedIdx] * (holding ? HOLD_BOOST : 1);
+  if (rollAnim) rollAnim.playbackRate = holding ? HOLD_SPEED : SPEEDS[speedIdx];
 }
 
 function startCredits() {
