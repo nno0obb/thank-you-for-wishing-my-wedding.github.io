@@ -6,7 +6,6 @@ const LINES = [
   { who: '홍균', text: '보내주신 따뜻한 응원 덕분에 행복하게 첫걸음을 내디딜 수 있었습니다.' },
   { who: '예진', text: '받은 사랑 잊지 않고, 서로 아끼며 예쁘게 살겠습니다.' },
   { who: '홍균 & 예진', text: '앞으로도 저희 둘, 따뜻하게 지켜봐 주세요.\n정말 감사합니다! ♥' },
-  { who: '', text: '★ 추억 앨범을 펼칩니다...' },
 ];
 
 const PHOTO_COUNT = 10;
@@ -118,8 +117,13 @@ function drawSprite(canvas) {
 }
 
 // ===== 낮 하늘 배경 (야외 가든 웨딩) =====
-const CLOUDS = [[10, 0.10, 1.0], [70, 0.20, 0.6], [40, 0.34, 0.8], [100, 0.06, 0.5]];
-const BIRDS = [[0, 0.16, 2], [6, 0.19, 2], [140, 0.30, 3]]; // [시작 오프셋, 높이, 속도]
+// 같은 속도끼리 간격을 고르게 두어 화면이 비지 않게 함. [시작 오프셋, 높이(비율), 속도]
+const SKY_LOOP = 150; // 구름·새가 한 바퀴 도는 가로 길이 (화면 120 + 여유)
+const CLOUDS = [
+  [0, 0.08, 0.5], [50, 0.20, 0.5], [100, 0.32, 0.5],
+  [25, 0.14, 0.8], [100, 0.27, 0.8],
+];
+const BIRDS = [[0, 0.17, 2], [6, 0.20, 2], [75, 0.38, 2]];
 const TREES = [[-4, 1.1], [10, 0.8], [96, 1.0], [110, 0.85]]; // [x, 크기]
 const TREE_COLORS = ['#ff8c2e', '#e8553a', '#ffb43a', '#c9443c'];
 const BULBS = ['#ffd34e', '#ff77a8', '#fff1b0', '#ff8c2e'];
@@ -151,7 +155,7 @@ function drawSky(canvas, tick) {
 
   // 구름 (천천히 흐름)
   CLOUDS.forEach(([x0, yr, speed]) => {
-    const x = ((x0 + tick * speed) % (W + 30)) - 20;
+    const x = ((x0 + tick * speed) % SKY_LOOP) - 20;
     const y = yr * H;
     rect('#ffffff', x + 3, y, 8, 3);
     rect('#ffffff', x, y + 2, 18, 4);
@@ -161,8 +165,7 @@ function drawSky(canvas, tick) {
 
   // 새 (가끔 한두 마리씩 지나감)
   BIRDS.forEach(([offset, yr, speed]) => {
-    const x = ((tick * speed + offset) % (W + 160)) - 10;
-    if (x > W) return;
+    const x = ((tick * speed + offset) % SKY_LOOP) - 10;
     const y = Math.round(yr * H);
     const up = (tick + offset) % 2 === 0;
     const c = '#3a2a4a';
@@ -209,7 +212,7 @@ function show(id, opts = {}) {
   current = id;
   renderSkies();
   if (id === 'title') resetStage();
-  if (id === 'story') startStory(opts.fromEnd);
+  if (id === 'story') startStory();
   if (id === 'album') showPhoto(opts.fromEnd ? photoIdx : 0);
   if (id === 'credits') startCredits();
   if (id !== 'song') songVideo.pause();
@@ -232,17 +235,11 @@ function resetStage() {
   dialog.classList.remove('done');
 }
 
-function startStory(fromEnd) {
+function startStory() {
   stage.classList.add('story');
   actors.classList.add('met');
-  if (fromEnd) {
-    lineIdx = LINES.length - 1;
-    typeLine();
-    finishTyping();
-  } else {
-    lineIdx = 0;
-    typeLine();
-  }
+  lineIdx = 0;
+  typeLine();
 }
 
 function typeLine() {
@@ -310,7 +307,7 @@ const songVideo = document.querySelector('.song-video');
 
 // ===== 이전/다음 버튼 =====
 const NAV = {
-  '.to-story': ['story', { fromEnd: true }],
+  '.to-story': ['story'],
   '.to-song': ['song'],
   '.to-album': ['album', { fromEnd: true }],
   '.to-credits': ['credits'],
