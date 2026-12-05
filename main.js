@@ -153,21 +153,19 @@ const speakerEl = dialog.querySelector('.speaker');
 const textEl = dialog.querySelector('.text');
 let lineIdx = 0;
 let typing = null;
-let storyReady = false;
 const timers = [];
 
 function startStory() {
   timers.forEach(clearTimeout);
   timers.length = 0;
-  storyReady = false;
   lineIdx = 0;
   actors.className = 'actors';
-  dialog.className = 'dialog window';
+  dialog.className = 'dialog window show';
   void actors.offsetWidth; // 트랜지션 재시작
   actors.classList.add('in', 'walking');
   timers.push(setTimeout(() => actors.classList.remove('walking'), 2200));
   timers.push(setTimeout(() => actors.classList.add('met'), 2300));
-  timers.push(setTimeout(() => { storyReady = true; dialog.classList.add('show'); typeLine(); }, 3300));
+  typeLine();
 }
 
 function typeLine() {
@@ -191,7 +189,6 @@ function finishTyping() {
 }
 
 function advanceStory() {
-  if (!storyReady) return;
   if (typing) return finishTyping();
   lineIdx++;
   if (lineIdx >= LINES.length) return show('album');
@@ -230,12 +227,21 @@ frame.addEventListener('touchend', (e) => {
 // ===== 4. 크레딧 =====
 const roll = document.querySelector('.roll');
 const creditsMenu = document.querySelector('.credits-menu');
-const skipBtn = document.querySelector('.skip');
+const speedBtn = document.querySelector('.speed');
+const SPEEDS = [1, 2, 4];
+const HOLD_BOOST = 4; // 화면을 꾹 누르고 있는 동안 곱해지는 배속
+let speedIdx = 0;
+let holding = false;
 let rollAnim = null;
+
+function applySpeed() {
+  speedBtn.textContent = `SPEED x${SPEEDS[speedIdx]}`;
+  if (rollAnim) rollAnim.playbackRate = SPEEDS[speedIdx] * (holding ? HOLD_BOOST : 1);
+}
 
 function startCredits() {
   creditsMenu.classList.remove('show');
-  skipBtn.classList.remove('hide');
+  speedBtn.classList.remove('hide');
   const H = game.clientHeight;
   const endY = H * 0.62 - roll.offsetHeight; // 마지막 문구가 화면 중앙 근처에 멈춤
   const distance = H - endY;
@@ -244,13 +250,28 @@ function startCredits() {
     [{ transform: `translateY(${H}px)` }, { transform: `translateY(${endY}px)` }],
     { duration: distance / 0.045, easing: 'linear', fill: 'forwards' },
   );
+  applySpeed();
   rollAnim.onfinish = () => {
     creditsMenu.classList.add('show');
-    skipBtn.classList.add('hide');
+    speedBtn.classList.add('hide');
   };
 }
 
-skipBtn.addEventListener('click', () => rollAnim && rollAnim.finish());
+speedBtn.addEventListener('click', () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  applySpeed();
+});
+
+// 꾹 누르면 빨리 감기
+function setHolding(on) {
+  if (holding === on) return;
+  holding = on;
+  applySpeed();
+}
+const creditsEl = document.getElementById('credits');
+creditsEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('button, a')) setHolding(true); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => creditsEl.addEventListener(t, () => setHolding(false)));
+creditsEl.addEventListener('contextmenu', (e) => e.preventDefault());
 document.querySelector('.restart').addEventListener('click', () => show('title'));
 
 // ===== 입력 =====
@@ -267,7 +288,11 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') showPhoto(photoIdx - 1);
     if (e.key === 'ArrowRight') showPhoto(photoIdx + 1);
     if (confirm) show('credits');
-  } else if (current === 'credits' && confirm && rollAnim) rollAnim.finish();
+  } else if (current === 'credits' && confirm) setHolding(true);
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') setHolding(false);
 });
 
 // ===== 초기화 =====

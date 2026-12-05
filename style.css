@@ -237,7 +237,7 @@ canvas, img { image-rendering: pixelated; }
 .counter { font-size: 14px; min-width: 70px; text-align: center; }
 
 /* ---------- 4. Credits ---------- */
-#credits { background: #000; }
+#credits { background: #000; touch-action: none; -webkit-touch-callout: none; }
 .roll {
   position: absolute;
   top: 0; left: 0; right: 0;
@@ -267,11 +267,11 @@ canvas, img { image-rendering: pixelated; }
   transition: opacity .6s steps(4);
 }
 .credits-menu.show { opacity: 1; pointer-events: auto; }
-.skip {
+.speed {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top));
   right: 14px;
   font-size: 11px;
   padding: 6px 10px;
 }
-.skip.hide { display: none; }
+.speed.hide { display: none; }
