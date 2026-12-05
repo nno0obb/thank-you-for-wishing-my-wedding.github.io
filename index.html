@@ -2,28 +2,92 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>배포 테스트</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-      background: #fdf6f0;
-      color: #333;
-      text-align: center;
-    }
-    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    p { color: #777; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>김홍균 ♥ 서예진 — THANK YOU</title>
+  <meta name="description" content="2026.11.15 저희 결혼을 축하해 주셔서 감사합니다.">
+  <meta property="og:title" content="김홍균 ♥ 서예진 — THANK YOU">
+  <meta property="og:description" content="저희 결혼을 축하해 주셔서 감사합니다.">
+  <meta property="og:image" content="assets/photos/01.jpg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>🎉 GitHub Pages 배포 성공!</h1>
-    <p>이 페이지가 보이면 배포가 정상적으로 동작하는 것입니다.</p>
-  </main>
+  <div id="game" class="game">
+    <!-- 1. TITLE -->
+    <section id="title" class="scene active">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="title-box">
+        <p class="sub">2026.11.15</p>
+        <h1 class="logo">THANK<br>YOU</h1>
+        <p class="names">홍균 <span class="heart">♥</span> 예진</p>
+      </div>
+      <div class="title-couple">
+        <canvas class="sprite" data-sprite="groom"></canvas>
+        <canvas class="sprite" data-sprite="bride"></canvas>
+      </div>
+      <p class="press blink">▶ PRESS START</p>
+      <p class="hint">화면을 터치하세요</p>
+    </section>
+
+    <!-- 2. STORY (dialog) -->
+    <section id="story" class="scene">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="ground" aria-hidden="true"></div>
+      <div class="actors">
+        <canvas class="sprite walker groom" data-sprite="groom"></canvas>
+        <canvas class="sprite pop-heart" data-sprite="heart"></canvas>
+        <canvas class="sprite walker bride" data-sprite="bride"></canvas>
+      </div>
+      <div class="dialog window">
+        <p class="speaker"></p>
+        <p class="text"></p>
+        <span class="next blink">▼</span>
+      </div>
+    </section>
+
+    <!-- 3. ALBUM -->
+    <section id="album" class="scene">
+      <div class="window album-window">
+        <p class="window-title">★ MEMORY ALBUM</p>
+        <div class="photo-frame">
+          <img class="photo" alt="웨딩 사진">
+        </div>
+        <div class="album-nav">
+          <button class="btn prev" aria-label="이전 사진">◀</button>
+          <span class="counter">01 / 16</span>
+          <button class="btn next-photo" aria-label="다음 사진">▶</button>
+        </div>
+        <button class="btn primary to-credits">다음으로 ▶</button>
+      </div>
+    </section>
+
+    <!-- 4. CREDITS -->
+    <section id="credits" class="scene">
+      <div class="roll">
+        <h2>THANK YOU</h2>
+        <dl>
+          <dt>STARRING</dt>
+          <dd>김홍균</dd>
+          <dd>서예진</dd>
+          <dt>WEDDING DAY</dt>
+          <dd>2026. 11. 15</dd>
+          <dt>SPECIAL THANKS</dt>
+          <dd>사랑으로 길러주신<br>양가 부모님</dd>
+          <dd>함께 웃어준<br>가족과 친구들</dd>
+          <dd>축하를 보내주신<br>모든 동료분들</dd>
+          <dd>그리고<br>이 화면을 보고 있는 당신</dd>
+        </dl>
+        <p class="closing">보내주신 마음 오래 기억하며<br>예쁘게 잘 살겠습니다.</p>
+        <canvas class="sprite credits-couple" data-sprite="couple"></canvas>
+        <h2 class="the-end">THE BEGINNING</h2>
+      </div>
+      <div class="credits-menu">
+        <button class="btn restart">↺ 처음부터</button>
+        <a class="btn primary" href="https://salondeletter.com/w/qa7pbooovl" target="_blank" rel="noopener">💌 청첩장 보기</a>
+      </div>
+      <button class="btn skip">SKIP ▶▶</button>
+    </section>
+  </div>
+  <script src="main.js"></script>
 </body>
 </html>
