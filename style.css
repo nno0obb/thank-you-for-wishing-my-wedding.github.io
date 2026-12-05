@@ -40,8 +40,9 @@ canvas, img { image-rendering: pixelated; }
   position: relative;
   width: 100%;
   max-width: 480px;
+  --gh: 100dvh; /* 게임 화면 높이 */
   height: 100vh;
-  height: 100dvh;
+  height: var(--gh);
   margin: 0 auto;
   overflow: hidden;
   background: var(--sky);
@@ -62,7 +63,7 @@ canvas, img { image-rendering: pixelated; }
   }
   .game {
     width: 440px;
-    height: min(88dvh, 820px);
+    --gh: min(88dvh, 820px);
     margin: 0;
     border: 6px solid #fff;
     box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px var(--pink), 12px 12px 0 12px rgba(58, 42, 74, .25);
@@ -120,44 +121,13 @@ canvas, img { image-rendering: pixelated; }
 .btn:active { transform: translateY(2px); box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset 4px 4px 0 0 #c2b4a8; }
 .btn.primary { background: var(--pink); box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset -4px -4px 0 0 #c8507e; }
 
-/* ---------- 1. Title ---------- */
-#title { justify-content: flex-start; padding-top: 14dvh; cursor: pointer; }
-#title > .title-box { position: relative; z-index: 2; }
-#title .ground { height: 26%; }
-
-.title-box { text-align: center; }
-.sub { font-size: 14px; letter-spacing: 4px; color: var(--pink-dark); text-shadow: 2px 2px 0 #fff; }
-.logo {
-  font-family: Galmuri14, Galmuri11, sans-serif;
-  font-size: clamp(44px, 15vw, 64px);
-  line-height: 1.05;
-  margin: 10px 0 14px;
-  color: #fff;
-  text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--ink);
-}
-.names { font-size: 20px; text-shadow: 2px 2px 0 #fff; }
-.heart { color: var(--pink); display: inline-block; animation: beat 1s steps(2) infinite; }
-@keyframes beat { 50% { transform: scale(1.3); } }
-
-.title-couple {
-  position: absolute;
-  bottom: 26%;
-  z-index: 2;
-  display: flex;
-  gap: 6px;
-  align-items: flex-end;
-}
-.press, .hint { position: absolute; z-index: 2; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
-.press { bottom: calc(12% + 14px); font-size: 16px; }
-.hint { bottom: 9%; font-size: 11px; }
-
-/* ---------- 2. Story ---------- */
-#story { cursor: pointer; }
+/* ---------- 1~2. Stage (타이틀 → 스토리) ---------- */
+#stage { cursor: pointer; --ground: 30%; }
 
 .ground {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 42%;
+  height: var(--ground);
   z-index: 1;
   background-color: var(--grass);
   background-image:
@@ -167,15 +137,6 @@ canvas, img { image-rendering: pixelated; }
     radial-gradient(var(--grass-deep) 0 3px, transparent 4px);
   background-size: 100% 100%, 46px 38px, 58px 44px, 30px 26px;
   background-position: 0 0, 10px 20px, 34px 8px, 4px 14px;
-}
-.aisle { /* 버진로드 */
-  position: absolute;
-  top: 6px; bottom: 0;
-  left: 50%;
-  width: 70%;
-  transform: translateX(-50%);
-  background: repeating-linear-gradient(#fff7ec 0 14px, #ffeedd 14px 16px);
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
 }
 .ground::before { /* 풀잎 */
   content: "";
@@ -189,7 +150,7 @@ canvas, img { image-rendering: pixelated; }
 .actors {
   position: absolute;
   left: 0; right: 0;
-  bottom: 42%;
+  bottom: var(--ground);
   height: 160px;
   z-index: 2;
 }
@@ -198,17 +159,9 @@ canvas, img { image-rendering: pixelated; }
 .deco.left { left: 6%; }
 .deco.right { right: 6%; }
 
-.walker {
-  position: absolute;
-  bottom: 0;
-  transition: left 2.2s steps(22), right 2.2s steps(22);
-}
-.walker.groom { left: -25%; }
-.walker.bride { right: -25%; }
-.actors.in .walker.groom { left: calc(50% - var(--gw) - 2px); }
-.actors.in .walker.bride { right: calc(50% - var(--bw) - 2px); }
-.actors.walking .walker { animation: bob .3s steps(1) infinite; }
-@keyframes bob { 50% { transform: translateY(calc(var(--px) * -1)); } }
+.walker { position: absolute; bottom: 0; }
+.walker.groom { left: calc(50% - var(--gw) - 2px); }
+.walker.bride { right: calc(50% - var(--bw) - 2px); }
 
 .pop-heart {
   position: absolute;
@@ -225,15 +178,47 @@ canvas, img { image-rendering: pixelated; }
 }
 @keyframes float { 50% { transform: translate(-50%, -4px); } }
 
+/* 타이틀 UI: 스토리로 넘어가면 사라짐 */
+.title-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 14dvh;
+  pointer-events: none;
+  transition: opacity .4s steps(4);
+}
+#stage.story .title-ui { opacity: 0; }
+
+.title-box { text-align: center; }
+.sub { font-size: 14px; letter-spacing: 4px; color: var(--pink-dark); text-shadow: 2px 2px 0 #fff; }
+.logo {
+  font-family: Galmuri14, Galmuri11, sans-serif;
+  font-size: clamp(44px, 15vw, 64px);
+  line-height: 1.05;
+  margin: 10px 0 14px;
+  color: #fff;
+  text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--ink);
+}
+.names { font-size: 20px; text-shadow: 2px 2px 0 #fff; }
+.heart { color: var(--pink); display: inline-block; animation: beat 1s steps(2) infinite; }
+@keyframes beat { 50% { transform: scale(1.3); } }
+
+.press, .hint { position: absolute; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+.press { bottom: calc(var(--ground) / 2 + 4px); font-size: 16px; }
+.hint { bottom: calc(var(--ground) / 2 - 20px); font-size: 11px; }
+
 .dialog {
   position: absolute;
   left: 14px; right: 14px;
   bottom: calc(16px + env(safe-area-inset-bottom));
   min-height: 140px;
-  z-index: 3;
+  z-index: 4;
   visibility: hidden;
 }
-.dialog.show { visibility: visible; }
+#stage.story .dialog { visibility: visible; animation: fade-in .3s steps(3); }
 .speaker { color: var(--pink-dark); font-size: 14px; margin-bottom: 8px; min-height: 1em; }
 .text { font-size: 16px; line-height: 1.7; word-break: keep-all; white-space: pre-line; }
 .next { position: absolute; right: 14px; bottom: 8px; color: var(--pink); visibility: hidden; }
@@ -274,12 +259,14 @@ canvas, img { image-rendering: pixelated; }
 }
 .album-nav { display: flex; align-items: center; gap: 20px; }
 .counter { font-size: 14px; min-width: 70px; text-align: center; }
+.nav-row { display: flex; gap: 18px; }
 
 /* ---------- 4. Song ---------- */
 #song {
   justify-content: center;
-  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
 }
+.song-window { padding: 12px 10px 16px; }
 .song-window {
   width: 100%;
   display: flex;
@@ -289,8 +276,9 @@ canvas, img { image-rendering: pixelated; }
 }
 .song-video {
   width: 100%;
-  max-height: 62dvh;
   aspect-ratio: 9 / 16;
+  max-height: calc(var(--gh) - 180px);
+  object-fit: cover; /* 높이가 모자라면 위아래를 잘라 좌우 여백이 생기지 않게 */
   background: var(--ink);
   outline: 4px solid var(--ink);
 }
@@ -320,7 +308,10 @@ canvas, img { image-rendering: pixelated; }
   position: absolute;
   bottom: calc(40px + env(safe-area-inset-bottom));
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 18px;
+  padding: 0 16px;
   opacity: 0;
   pointer-events: none;
   transition: opacity .6s steps(4);

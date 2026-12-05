@@ -119,6 +119,7 @@ function drawSprite(canvas) {
 
 // ===== 낮 하늘 배경 (야외 가든 웨딩) =====
 const CLOUDS = [[10, 0.10, 1.0], [70, 0.20, 0.6], [40, 0.34, 0.8], [100, 0.06, 0.5]];
+const BIRDS = [[0, 0.16, 2], [6, 0.19, 2], [140, 0.30, 3]]; // [시작 오프셋, 높이, 속도]
 const TREES = [[-4, 1.1], [10, 0.8], [96, 1.0], [110, 0.85]]; // [x, 크기]
 const TREE_COLORS = ['#ff8c2e', '#e8553a', '#ffb43a', '#c9443c'];
 const BULBS = ['#ffd34e', '#ff77a8', '#fff1b0', '#ff8c2e'];
@@ -158,6 +159,20 @@ function drawSky(canvas, tick) {
     rect('#e3f1fb', x + 1, y + 5, 16, 1);
   });
 
+  // 새 (가끔 한두 마리씩 지나감)
+  BIRDS.forEach(([offset, yr, speed]) => {
+    const x = ((tick * speed + offset) % (W + 160)) - 10;
+    if (x > W) return;
+    const y = Math.round(yr * H);
+    const up = (tick + offset) % 2 === 0;
+    const c = '#3a2a4a';
+    rect(c, x + 2, y + 1, 1, 1);
+    rect(c, x + 1, y + (up ? 0 : 1), 1, 1);
+    rect(c, x + 3, y + (up ? 0 : 1), 1, 1);
+    rect(c, x, y + (up ? -1 : 2), 1, 1);
+    rect(c, x + 4, y + (up ? -1 : 2), 1, 1);
+  });
+
   // 가을 나무 + 가랜드 조명 (지평선 위)
   const horizon = Math.round(H * Number(canvas.dataset.horizon || 0.58));
   TREES.forEach(([x, k], i) => {
@@ -184,37 +199,50 @@ function renderSkies() {
 setInterval(() => { skyTick++; renderSkies(); }, 600);
 
 // ===== 장면 전환 =====
+// title/story 는 같은 무대(#stage)를 공유한다
 let current = 'title';
-function show(id) {
-  document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('active', s.id === id));
+const sceneOf = (id) => (id === 'title' || id === 'story' ? 'stage' : id);
+
+function show(id, opts = {}) {
+  const sceneId = sceneOf(id);
+  document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('active', s.id === sceneId));
   current = id;
   renderSkies();
-  if (id === 'story') startStory();
-  if (id === 'album') showPhoto(0);
+  if (id === 'title') resetStage();
+  if (id === 'story') startStory(opts.fromEnd);
+  if (id === 'album') showPhoto(opts.fromEnd ? photoIdx : 0);
   if (id === 'credits') startCredits();
   if (id !== 'song') songVideo.pause();
 }
 
-// ===== 2. 스토리 =====
+// ===== 1~2. 타이틀 → 스토리 =====
+const stage = document.getElementById('stage');
 const actors = document.querySelector('.actors');
 const dialog = document.querySelector('.dialog');
 const speakerEl = dialog.querySelector('.speaker');
 const textEl = dialog.querySelector('.text');
 let lineIdx = 0;
 let typing = null;
-const timers = [];
 
-function startStory() {
-  timers.forEach(clearTimeout);
-  timers.length = 0;
-  lineIdx = 0;
-  actors.className = 'actors';
-  dialog.className = 'dialog window show';
-  void actors.offsetWidth; // 트랜지션 재시작
-  actors.classList.add('in', 'walking');
-  timers.push(setTimeout(() => actors.classList.remove('walking'), 2200));
-  timers.push(setTimeout(() => actors.classList.add('met'), 2300));
-  typeLine();
+function resetStage() {
+  clearInterval(typing);
+  typing = null;
+  stage.classList.remove('story');
+  actors.classList.remove('met');
+  dialog.classList.remove('done');
+}
+
+function startStory(fromEnd) {
+  stage.classList.add('story');
+  actors.classList.add('met');
+  if (fromEnd) {
+    lineIdx = LINES.length - 1;
+    typeLine();
+    finishTyping();
+  } else {
+    lineIdx = 0;
+    typeLine();
+  }
 }
 
 function typeLine() {
@@ -244,6 +272,11 @@ function advanceStory() {
   typeLine();
 }
 
+stage.addEventListener('click', () => {
+  if (current === 'title') show('story');
+  else advanceStory();
+});
+
 // ===== 3. 앨범 =====
 const photoEl = document.querySelector('.photo');
 const counterEl = document.querySelector('.counter');
@@ -261,11 +294,6 @@ function showPhoto(i) {
 
 document.querySelector('.prev').addEventListener('click', () => showPhoto(photoIdx - 1));
 document.querySelector('.next-photo').addEventListener('click', () => showPhoto(photoIdx + 1));
-document.querySelector('.to-song').addEventListener('click', () => show('song'));
-
-// ===== 축가 =====
-const songVideo = document.querySelector('.song-video');
-document.querySelector('.to-credits').addEventListener('click', () => show('credits'));
 
 let touchX = null;
 const frame = document.querySelector('.photo-frame');
@@ -277,60 +305,103 @@ frame.addEventListener('touchend', (e) => {
   touchX = null;
 });
 
-// ===== 4. 크레딧 =====
+// ===== 4. 축가 =====
+const songVideo = document.querySelector('.song-video');
+
+// ===== 이전/다음 버튼 =====
+const NAV = {
+  '.to-story': ['story', { fromEnd: true }],
+  '.to-song': ['song'],
+  '.to-album': ['album', { fromEnd: true }],
+  '.to-credits': ['credits'],
+  '.to-song-from-credits': ['song'],
+  '.restart': ['title'],
+};
+Object.entries(NAV).forEach(([sel, args]) => {
+  document.querySelector(sel).addEventListener('click', () => show(...args));
+});
+
+// ===== 5. 크레딧 =====
+// 자동으로 올라가며, 드래그/휠로 직접 올리거나 내릴 수 있다
 const roll = document.querySelector('.roll');
+const creditsEl = document.getElementById('credits');
 const creditsMenu = document.querySelector('.credits-menu');
 const speedBtn = document.querySelector('.speed');
 const SPEEDS = [1, 2, 4];
 const HOLD_SPEED = 4; // 화면을 꾹 누르고 있는 동안의 배속
+const BASE_SPEED = 45; // px/s
 let speedIdx = 0;
 let holding = false;
-let rollAnim = null;
+let rollY = 0;
+let rollStartY = 0;
+let rollEndY = 0;
+let rollRaf = null;
+let lastT = 0;
 
-function applySpeed() {
+function updateSpeedLabel() {
   speedBtn.textContent = `SPEED x${SPEEDS[speedIdx]}`;
-  if (rollAnim) rollAnim.playbackRate = holding ? HOLD_SPEED : SPEEDS[speedIdx];
+}
+
+function setRollY(y) {
+  rollY = Math.min(rollStartY, Math.max(rollEndY, y));
+  roll.style.transform = `translateY(${rollY}px)`;
+  const ended = rollY <= rollEndY;
+  creditsMenu.classList.toggle('show', ended);
+  speedBtn.classList.toggle('hide', ended);
+}
+
+function tickCredits(t) {
+  const dt = Math.min(0.1, (t - lastT) / 1000);
+  lastT = t;
+  if (!dragging) setRollY(rollY - BASE_SPEED * (holding ? HOLD_SPEED : SPEEDS[speedIdx]) * dt);
+  rollRaf = current === 'credits' ? requestAnimationFrame(tickCredits) : null;
 }
 
 function startCredits() {
-  creditsMenu.classList.remove('show');
-  speedBtn.classList.remove('hide');
-  const H = game.clientHeight;
-  const endY = H * 0.62 - roll.offsetHeight; // 마지막 문구가 화면 중앙 근처에 멈춤
-  const distance = H - endY;
-  if (rollAnim) rollAnim.cancel();
-  rollAnim = roll.animate(
-    [{ transform: `translateY(${H}px)` }, { transform: `translateY(${endY}px)` }],
-    { duration: distance / 0.045, easing: 'linear', fill: 'forwards' },
-  );
-  applySpeed();
-  rollAnim.onfinish = () => {
-    creditsMenu.classList.add('show');
-    speedBtn.classList.add('hide');
-  };
+  rollStartY = game.clientHeight;
+  rollEndY = game.clientHeight * 0.62 - roll.offsetHeight; // 마지막 문구가 화면 중앙 근처에 멈춤
+  updateSpeedLabel();
+  setRollY(rollStartY);
+  cancelAnimationFrame(rollRaf);
+  lastT = performance.now();
+  rollRaf = requestAnimationFrame(tickCredits);
 }
 
 speedBtn.addEventListener('click', () => {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
-  applySpeed();
+  updateSpeedLabel();
 });
 
-// 꾹 누르면 빨리 감기
-function setHolding(on) {
-  if (holding === on) return;
-  holding = on;
-  applySpeed();
-}
-const creditsEl = document.getElementById('credits');
-creditsEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('button, a')) setHolding(true); });
-['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => creditsEl.addEventListener(t, () => setHolding(false)));
+// 꾹 누르면 x4, 끌면 직접 스크롤
+let pointerY = null;
+let pressStartY = 0;
+let dragging = false;
+creditsEl.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button, a')) return;
+  pointerY = pressStartY = e.clientY;
+  holding = true;
+});
+creditsEl.addEventListener('pointermove', (e) => {
+  if (pointerY === null) return;
+  if (!dragging && Math.abs(e.clientY - pressStartY) > 8) {
+    dragging = true;
+    holding = false;
+  }
+  if (dragging) setRollY(rollY + (e.clientY - pointerY));
+  pointerY = e.clientY;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => creditsEl.addEventListener(t, () => {
+  pointerY = null;
+  dragging = false;
+  holding = false;
+}));
+creditsEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  setRollY(rollY - e.deltaY);
+}, { passive: false });
 creditsEl.addEventListener('contextmenu', (e) => e.preventDefault());
-document.querySelector('.restart').addEventListener('click', () => show('title'));
 
-// ===== 입력 =====
-document.getElementById('title').addEventListener('click', () => show('story'));
-document.getElementById('story').addEventListener('click', advanceStory);
-
+// ===== 키보드 =====
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('button, a')) return; // 포커스된 버튼은 기본 동작에 맡김
   const confirm = e.key === 'Enter' || e.key === ' ';
@@ -341,11 +412,15 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') showPhoto(photoIdx - 1);
     if (e.key === 'ArrowRight') showPhoto(photoIdx + 1);
     if (confirm) show('song');
-  } else if (current === 'credits' && confirm) setHolding(true);
+  } else if (current === 'credits') {
+    if (confirm) holding = true;
+    if (e.key === 'ArrowUp') setRollY(rollY + 40);
+    if (e.key === 'ArrowDown') setRollY(rollY - 40);
+  }
 });
 
 document.addEventListener('keyup', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') setHolding(false);
+  if (e.key === 'Enter' || e.key === ' ') holding = false;
 });
 
 // ===== 초기화 =====

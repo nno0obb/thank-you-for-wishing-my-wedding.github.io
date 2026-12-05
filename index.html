@@ -13,33 +13,25 @@
 </head>
 <body>
   <div id="game" class="game">
-    <!-- 1. TITLE -->
-    <section id="title" class="scene active">
-      <canvas class="sky" data-horizon="0.74" aria-hidden="true"></canvas>
+    <!-- 1~2. TITLE → STORY (같은 무대에서 이어짐) -->
+    <section id="stage" class="scene active">
+      <canvas class="sky" data-horizon="0.70" aria-hidden="true"></canvas>
       <div class="ground" aria-hidden="true"></div>
-      <div class="title-box">
-        <p class="sub">2026.11.15</p>
-        <h1 class="logo">THANK<br>YOU</h1>
-        <p class="names">홍균 <span class="heart">♥</span> 예진</p>
-      </div>
-      <div class="title-couple">
-        <canvas class="sprite" data-sprite="groom"></canvas>
-        <canvas class="sprite" data-sprite="bride"></canvas>
-      </div>
-      <p class="press blink">▶ PRESS START</p>
-      <p class="hint">화면을 터치하세요</p>
-    </section>
-
-    <!-- 2. STORY (dialog) -->
-    <section id="story" class="scene">
-      <canvas class="sky" aria-hidden="true"></canvas>
-      <div class="ground" aria-hidden="true"><div class="aisle"></div></div>
       <div class="actors">
         <canvas class="sprite deco left" data-sprite="flowers"></canvas>
         <canvas class="sprite deco right" data-sprite="flowers"></canvas>
         <canvas class="sprite walker groom" data-sprite="groom"></canvas>
         <canvas class="sprite pop-heart" data-sprite="heart"></canvas>
         <canvas class="sprite walker bride" data-sprite="bride"></canvas>
+      </div>
+      <div class="title-ui">
+        <div class="title-box">
+          <p class="sub">2026.11.15</p>
+          <h1 class="logo">THANK<br>YOU</h1>
+          <p class="names">홍균 <span class="heart">♥</span> 예진</p>
+        </div>
+        <p class="press blink">▶ PRESS START</p>
+        <p class="hint">화면을 터치하세요</p>
       </div>
       <div class="dialog window">
         <p class="speaker"></p>
@@ -61,7 +53,10 @@
           <span class="counter">01 / 10</span>
           <button class="btn next-photo" aria-label="다음 사진">▶</button>
         </div>
-        <button class="btn primary to-song">다음으로 ▶</button>
+        <div class="nav-row">
+          <button class="btn back to-story">◀ 이전으로</button>
+          <button class="btn primary to-song">다음으로 ▶</button>
+        </div>
       </div>
     </section>
 
@@ -71,7 +66,10 @@
       <div class="window song-window">
         <p class="window-title">♪ 축가</p>
         <video class="song-video" src="assets/video/song.mp4" poster="assets/video/song-poster.jpg" controls playsinline preload="metadata"></video>
-        <button class="btn primary to-credits">다음으로 ▶</button>
+        <div class="nav-row">
+          <button class="btn back to-album">◀ 이전으로</button>
+          <button class="btn primary to-credits">다음으로 ▶</button>
+        </div>
       </div>
     </section>
 
@@ -96,6 +94,7 @@
         <h2 class="the-end">THE BEGINNING</h2>
       </div>
       <div class="credits-menu">
+        <button class="btn back to-song-from-credits">◀ 이전으로</button>
         <button class="btn restart">↺ 처음부터</button>
         <a class="btn primary" href="https://salondeletter.com/w/qa7pbooovl" target="_blank" rel="noopener">💌 청첩장 보기</a>
       </div>
