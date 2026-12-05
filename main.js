@@ -2,9 +2,9 @@
 const LINES = [
   { who: '', text: '2026년 11월 15일,\n두 사람이 부부가 되었습니다.' },
   { who: '홍균', text: '바쁘신 와중에도 저희 결혼식에 오시고\n축하해 주셔서 진심으로 감사드립니다.' },
-  { who: '예진', text: '보내주신 따뜻한 응원과 격려 덕분에\n행복한 첫걸음을 내디딜 수 있었습니다' },
-  { who: '홍균 & 예진', text: '분에 넘치게 받은 소중한 마음들 모두\n소중히 간직하여 행복하게 잘 살겠습니다' },
-  { who: '홍균 & 예진', text: '앞으로도 저희 둘, 따뜻하게 지켜봐 주세요\n🤍 정말 감사합니다! 🖤' },
+  { who: '예진', text: '보내주신 따뜻한 응원과 격려 덕분에\n행복한 첫걸음을 내디딜 수 있었습니다.' },
+  { who: '홍균 & 예진', text: '분에 넘치게 받은 소중한 마음들 모두\n소중히 간직하여 행복하게 잘 살겠습니다.' },
+  { who: '홍균 & 예진', text: '앞으로도 저희 둘, 따뜻하게 지켜봐 주세요.\n🤍 정말 감사합니다 🖤', centerLast: true },
 ];
 
 const PHOTO_COUNT = 10;
@@ -241,23 +241,39 @@ function startStory() {
   typeLine();
 }
 
+// 앞에서 n글자까지 표시. centerLast 면 마지막 줄을 가운데 정렬
+function renderText(n) {
+  const { text, centerLast } = LINES[lineIdx];
+  const chars = [...text]; // 이모지가 반쪽으로 잘리지 않도록 글자 단위로
+  const shown = chars.slice(0, n).join('');
+  const cut = chars.lastIndexOf('\n');
+  if (!centerLast || n <= cut) {
+    textEl.textContent = shown;
+    return;
+  }
+  const center = document.createElement('span');
+  center.className = 'center';
+  center.textContent = chars.slice(cut + 1, n).join('');
+  textEl.replaceChildren(chars.slice(0, cut).join(''), center);
+}
+
 function typeLine() {
   const { who, text } = LINES[lineIdx];
   speakerEl.textContent = who;
-  textEl.textContent = '';
+  renderText(0);
   dialog.classList.remove('done');
   let i = 0;
   clearInterval(typing);
   typing = setInterval(() => {
-    textEl.textContent = text.slice(0, ++i);
-    if (i >= text.length) finishTyping();
+    renderText(++i);
+    if (i >= [...text].length) finishTyping();
   }, 45);
 }
 
 function finishTyping() {
   clearInterval(typing);
   typing = null;
-  textEl.textContent = LINES[lineIdx].text;
+  renderText(Infinity);
   dialog.classList.add('done');
 }
 

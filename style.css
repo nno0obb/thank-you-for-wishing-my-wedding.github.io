@@ -221,6 +221,7 @@ canvas, img { image-rendering: pixelated; }
 #stage.story .dialog { visibility: visible; animation: fade-in .3s steps(3); }
 .speaker { color: var(--pink-dark); font-size: 14px; margin-bottom: 8px; min-height: 1em; }
 .text { font-size: 16px; line-height: 1.7; word-break: keep-all; white-space: pre-line; }
+.text .center { display: block; text-align: center; }
 .next { position: absolute; right: 14px; bottom: 8px; color: var(--pink); visibility: hidden; }
 .dialog.done .next { visibility: visible; }
 
