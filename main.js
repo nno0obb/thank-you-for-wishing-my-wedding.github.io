@@ -371,7 +371,8 @@ function tickCredits(t) {
 
 function startCredits() {
   rollStartY = game.clientHeight;
-  rollEndY = game.clientHeight * 0.62 - roll.offsetHeight; // 마지막 문구가 화면 중앙 근처에 멈춤
+  // 끝에서는 '예쁘게 잘 살겠습니다!'가 화면 위쪽 25% 지점에 오고, 그 위 내용은 화면 밖으로
+  rollEndY = game.clientHeight * 0.25 - document.querySelector('.closing').offsetTop;
   updateSpeedLabel();
   setRollY(rollStartY);
   cancelAnimationFrame(rollRaf);
