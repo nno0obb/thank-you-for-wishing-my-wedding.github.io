@@ -9,7 +9,7 @@ const LINES = [
   { who: '', text: '★ 추억 앨범을 펼칩니다...' },
 ];
 
-const PHOTO_COUNT = 16;
+const PHOTO_COUNT = 10;
 const photoSrc = (i) => `assets/photos/${String(i + 1).padStart(2, '0')}.jpg`;
 
 // ===== 도트 스프라이트 =====
@@ -19,9 +19,13 @@ const PALETTE = {
   e: '#1a1028', // 눈
   r: '#ff77a8', // 볼터치/리본/하트
   b: '#1d2b53', // 턱시도
-  w: '#fff1e8', // 흰색(셔츠/드레스/베일)
+  w: '#ffffff', // 흰색(셔츠/드레스/베일)
   p: '#ff9ec4', // 부케 꽃
-  G: '#3fa34d', // 부케 잎
+  G: '#3fa34d', // 잎
+  o: '#ff8c2e', // 주황 꽃
+  y: '#ffd34e', // 노랑 꽃
+  m: '#a8324f', // 버건디 꽃
+  d: '#d9b38c', // 화분
 };
 
 const SPRITES = {
@@ -65,6 +69,16 @@ const SPRITES = {
     'wwwwwwwwwwwwww',
     'wwwwwwwwwwwwww',
   ],
+  flowers: [
+    '..o...m..',
+    '.oyo.mmm.',
+    '..oGo.mG.',
+    '.yGGGGGo.',
+    'oyoGmGyoy',
+    '.GGGGGGG.',
+    '..ddddd..',
+    '..ddddd..',
+  ],
   heart: [
     '.rr.rr.',
     'rrrrrrr',
@@ -103,8 +117,11 @@ function drawSprite(canvas) {
   });
 }
 
-// ===== 밤하늘 배경 =====
-const STAR_SEED = Array.from({ length: 70 }, () => [Math.random(), Math.random() * 0.62, Math.random()]);
+// ===== 낮 하늘 배경 (야외 가든 웨딩) =====
+const CLOUDS = [[10, 0.10, 1.0], [70, 0.20, 0.6], [40, 0.34, 0.8], [100, 0.06, 0.5]];
+const TREES = [[-4, 1.1], [10, 0.8], [96, 1.0], [110, 0.85]]; // [x, 크기]
+const TREE_COLORS = ['#ff8c2e', '#e8553a', '#ffb43a', '#c9443c'];
+const BULBS = ['#ffd34e', '#ff77a8', '#fff1b0', '#ff8c2e'];
 
 function drawSky(canvas, tick) {
   const W = 120;
@@ -112,21 +129,52 @@ function drawSky(canvas, tick) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const bands = ['#1a1028', '#21163a', '#2b1d4a', '#3a2457', '#4f2c63', '#6b3470'];
+  const rect = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+  // 하늘 그라데이션 (밴드)
+  const bands = ['#6cc4ff', '#7fcdff', '#93d6ff', '#a8dfff', '#bde8ff', '#d3f0ff', '#e6f7ff'];
   const bh = Math.ceil(H / bands.length);
-  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * bh, W, bh); });
-  STAR_SEED.forEach(([x, y, phase], i) => {
-    const on = (Math.floor(tick + phase * 4) + i) % 5 !== 0;
-    if (!on) return;
-    ctx.fillStyle = i % 7 === 0 ? '#ffd34e' : '#fff1e8';
-    ctx.fillRect(Math.floor(x * W), Math.floor(y * H), 1, 1);
+  bands.forEach((c, i) => rect(c, 0, i * bh, W, bh));
+
+  // 해
+  const sx = 14, sy = 12;
+  rect('#fff3a6', sx - 1, sy - 1, 12, 12);
+  rect('#ffd34e', sx, sy, 10, 10);
+  rect('#ffd34e', sx - 1, sy + 2, 12, 6);
+  rect('#ffd34e', sx + 2, sy - 1, 6, 12);
+  const ray = tick % 2 ? 3 : 2;
+  rect('#ffd34e', sx + 4, sy - 2 - ray, 2, 2);
+  rect('#ffd34e', sx + 4, sy + 10 + ray, 2, 2);
+  rect('#ffd34e', sx - 2 - ray, sy + 4, 2, 2);
+  rect('#ffd34e', sx + 10 + ray, sy + 4, 2, 2);
+
+  // 구름 (천천히 흐름)
+  CLOUDS.forEach(([x0, yr, speed]) => {
+    const x = ((x0 + tick * speed) % (W + 30)) - 20;
+    const y = yr * H;
+    rect('#ffffff', x + 3, y, 8, 3);
+    rect('#ffffff', x, y + 2, 18, 4);
+    rect('#ffffff', x + 10, y - 1, 5, 3);
+    rect('#e3f1fb', x + 1, y + 5, 16, 1);
   });
-  // 초승달
-  const moon = (x, y) => { ctx.fillRect(x + 2, y, 6, 10); ctx.fillRect(x, y + 2, 10, 6); ctx.fillRect(x + 1, y + 1, 8, 8); };
-  ctx.fillStyle = '#fff1e8';
-  moon(W - 28, 8);
-  ctx.fillStyle = bands[0];
-  moon(W - 24, 6);
+
+  // 가을 나무 + 가랜드 조명 (지평선 위)
+  const horizon = Math.round(H * Number(canvas.dataset.horizon || 0.58));
+  TREES.forEach(([x, k], i) => {
+    const r = Math.round(9 * k);
+    const top = horizon - r * 3;
+    rect('#7a4a2a', x + r - 1, top + r * 2, 3, r + 1);
+    rect(TREE_COLORS[i % 4], x, top + 2, r * 2 + 1, r * 2 - 2);
+    rect(TREE_COLORS[i % 4], x + 2, top, r * 2 - 3, r * 2 + 2);
+    rect(TREE_COLORS[(i + 1) % 4], x + 3, top + 3, 3, 3);
+    rect(TREE_COLORS[(i + 2) % 4], x + r, top + r, 3, 3);
+  });
+  for (let x = 0; x < W; x++) {
+    const t = x / W;
+    const y = horizon - 34 + Math.round(10 * Math.sin(Math.PI * t));
+    rect('#6b5a4a', x, y, 1, 1);
+    if (x % 6 === 3) rect(BULBS[(x / 6 + tick) % BULBS.length | 0], x, y + 1, 1, 2);
+  }
 }
 
 let skyTick = 0;
@@ -144,6 +192,7 @@ function show(id) {
   if (id === 'story') startStory();
   if (id === 'album') showPhoto(0);
   if (id === 'credits') startCredits();
+  if (id !== 'song') songVideo.pause();
 }
 
 // ===== 2. 스토리 =====
@@ -212,6 +261,10 @@ function showPhoto(i) {
 
 document.querySelector('.prev').addEventListener('click', () => showPhoto(photoIdx - 1));
 document.querySelector('.next-photo').addEventListener('click', () => showPhoto(photoIdx + 1));
+document.querySelector('.to-song').addEventListener('click', () => show('song'));
+
+// ===== 축가 =====
+const songVideo = document.querySelector('.song-video');
 document.querySelector('.to-credits').addEventListener('click', () => show('credits'));
 
 let touchX = null;
@@ -287,7 +340,7 @@ document.addEventListener('keydown', (e) => {
   else if (current === 'album') {
     if (e.key === 'ArrowLeft') showPhoto(photoIdx - 1);
     if (e.key === 'ArrowRight') showPhoto(photoIdx + 1);
-    if (confirm) show('credits');
+    if (confirm) show('song');
   } else if (current === 'credits' && confirm) setHolding(true);
 });
 

@@ -15,7 +15,8 @@
   <div id="game" class="game">
     <!-- 1. TITLE -->
     <section id="title" class="scene active">
-      <canvas class="sky" aria-hidden="true"></canvas>
+      <canvas class="sky" data-horizon="0.74" aria-hidden="true"></canvas>
+      <div class="ground" aria-hidden="true"></div>
       <div class="title-box">
         <p class="sub">2026.11.15</p>
         <h1 class="logo">THANK<br>YOU</h1>
@@ -32,8 +33,10 @@
     <!-- 2. STORY (dialog) -->
     <section id="story" class="scene">
       <canvas class="sky" aria-hidden="true"></canvas>
-      <div class="ground" aria-hidden="true"></div>
+      <div class="ground" aria-hidden="true"><div class="aisle"></div></div>
       <div class="actors">
+        <canvas class="sprite deco left" data-sprite="flowers"></canvas>
+        <canvas class="sprite deco right" data-sprite="flowers"></canvas>
         <canvas class="sprite walker groom" data-sprite="groom"></canvas>
         <canvas class="sprite pop-heart" data-sprite="heart"></canvas>
         <canvas class="sprite walker bride" data-sprite="bride"></canvas>
@@ -47,6 +50,7 @@
 
     <!-- 3. ALBUM -->
     <section id="album" class="scene">
+      <canvas class="sky" data-horizon="1.2" aria-hidden="true"></canvas>
       <div class="window album-window">
         <p class="window-title">★ MEMORY ALBUM</p>
         <div class="photo-frame">
@@ -54,14 +58,24 @@
         </div>
         <div class="album-nav">
           <button class="btn prev" aria-label="이전 사진">◀</button>
-          <span class="counter">01 / 16</span>
+          <span class="counter">01 / 10</span>
           <button class="btn next-photo" aria-label="다음 사진">▶</button>
         </div>
+        <button class="btn primary to-song">다음으로 ▶</button>
+      </div>
+    </section>
+
+    <!-- 4. SONG -->
+    <section id="song" class="scene">
+      <canvas class="sky" data-horizon="1.2" aria-hidden="true"></canvas>
+      <div class="window song-window">
+        <p class="window-title">♪ 축가</p>
+        <video class="song-video" src="assets/video/song.mp4" poster="assets/video/song-poster.jpg" controls playsinline preload="metadata"></video>
         <button class="btn primary to-credits">다음으로 ▶</button>
       </div>
     </section>
 
-    <!-- 4. CREDITS -->
+    <!-- 5. CREDITS -->
     <section id="credits" class="scene">
       <div class="roll">
         <h2>THANK YOU</h2>
